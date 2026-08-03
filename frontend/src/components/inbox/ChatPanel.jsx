@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as ScrollArea from "@radix-ui/react-scroll-area";
 import * as Avatar from "@radix-ui/react-avatar";
 import axios from "axios";
@@ -10,10 +10,22 @@ const api = axios.create({ baseURL: API_URL });
 
 function ChatPanel({ currentUser, conversationId, otherUser, messages, setMessages, onMessageSent }) {
     const bottomRef = useRef(null);
+    const lastAnnouncedIdRef = useRef(null);
+    const [announcement, setAnnouncement] = useState("");
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    // Screen readers only get told about messages from the other person —
+    // the sender already knows they sent their own message.
+    useEffect(() => {
+        const last = messages[messages.length - 1];
+        if (!last || last.senderId === currentUser.id) return;
+        if (lastAnnouncedIdRef.current === last.id) return;
+        lastAnnouncedIdRef.current = last.id;
+        setAnnouncement(`New message from ${otherUser?.displayName || "Unknown user"}: ${last.text}`);
+    }, [messages, currentUser.id, otherUser]);
 
     const handleSend = async (text) => {
         const optimistic = {
@@ -46,6 +58,9 @@ function ChatPanel({ currentUser, conversationId, otherUser, messages, setMessag
 
     return (
         <div className="flex flex-col h-full">
+            <div aria-live="polite" aria-atomic="true" className="sr-only">
+                {announcement}
+            </div>
             <div className="flex items-center gap-2 px-4 py-4 border-b border-[var(--accent-secondary)]/30 shrink-0">
                 <Avatar.Root className="shrink-0 w-9 h-9 rounded-full overflow-hidden bg-[var(--brand-color)] flex items-center justify-center">
                     {otherUser?.profileImage && (
