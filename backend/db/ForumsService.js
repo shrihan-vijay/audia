@@ -3,6 +3,7 @@ const {
     getDocs,
     addDoc,
     updateDoc,
+    deleteDoc,
     getDoc,
     doc,
     query,
@@ -97,6 +98,14 @@ const likeForumComment = async (forumId, commentId, userId) => {
     return !alreadyLiked;
 };
 
+const deleteForum = async (forumId) => {
+    await deleteDoc(doc(db, "forums", forumId));
+};
+
+const deleteForumComment = async (forumId, commentId) => {
+    await deleteDoc(doc(db, "forums", forumId, "comments", commentId));
+};
+
 module.exports = {
     createForum,
     fetchAllForums,
@@ -104,4 +113,6 @@ module.exports = {
     addCommentToForum,
     fetchForumComments,
     likeForumComment,
+    deleteForum,
+    deleteForumComment,
 };

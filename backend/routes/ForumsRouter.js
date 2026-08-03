@@ -6,9 +6,9 @@ const {
     addCommentToForum,
     fetchForumComments,
     likeForumComment,
+    deleteForum,
+    deleteForumComment,
 } = require('../db/ForumsService.js');
-const { deleteDoc, doc } = require('firebase/firestore');
-const { db } = require('../firebase.js');
 
 const router = express.Router();
 
@@ -56,7 +56,7 @@ router.post('/', async (req, res) => {
 // delete a forum post
 router.delete('/:id', async (req, res) => {
     try {
-        await deleteDoc(doc(db, 'forums', req.params.id));
+        await deleteForum(req.params.id);
         res.status(200).json({ message: 'Forum deleted successfully' });
     } catch (error) {
         console.error('Error deleting forum:', error);
@@ -119,7 +119,7 @@ router.patch('/:id/comments/:commentId/like', async (req, res) => {
 // delete a comment
 router.delete('/:id/comments/:commentId', async (req, res) => {
     try {
-        await deleteDoc(doc(db, 'forums', req.params.id, 'comments', req.params.commentId));
+        await deleteForumComment(req.params.id, req.params.commentId);
         res.status(200).json({ message: 'Comment deleted successfully' });
     } catch (error) {
         console.error('Error deleting comment:', error);

@@ -10,15 +10,8 @@ jest.mock('../db/ForumsService.js', () => ({
     fetchForumComments: jest.fn().mockResolvedValue([]),
     addCommentToForum: jest.fn().mockResolvedValue('comment1'),
     likeForumComment: jest.fn().mockResolvedValue(true),
-}));
-
-jest.mock('firebase/firestore', () => ({
-    deleteDoc: jest.fn().mockResolvedValue(),
-    doc: jest.fn(),
-}));
-
-jest.mock('../firebase.js', () => ({
-    db: {},
+    deleteForum: jest.fn().mockResolvedValue(),
+    deleteForumComment: jest.fn().mockResolvedValue(),
 }));
 
 describe("Forum Routes", () => {
