@@ -86,7 +86,7 @@ router.get("/auth/callback", async (req, res) => {
       likedTracks,
     });
 
-    res.redirect(`http://127.0.0.1:5173/?access_token=${access_token}`);
+    res.redirect(`${FRONTEND_URL}/?access_token=${access_token}`);
   } catch (err) {
     console.error("Auth callback error:", err);
     res.status(400).json({ error: "Authentication and profile sync failed" });
